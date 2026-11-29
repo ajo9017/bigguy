@@ -3,8 +3,8 @@
 # - 다른 사람의 요청: 대기. 주인이 그 이슈에 '반영'이 들어간 댓글을 달면 작업 ("반영", "반영해줘" 등)
 #   게임 안 요청은 Supabase Edge Function이 주인 토큰으로 이슈를 만들므로, 주인 코드 없이 보낸 요청에는
 #   본문에 'bigguy:player' 표시가 붙고 바로 작업하지 않는다
-# - 임시 허용: PLAYER_AUTO_UNTIL 시각까지는 주인 코드 없이 보낸 요청(bigguy:player)도 바로 작업한다.
-#   단, 그 순간 Claude 주간 사용량이 PLAYER_AUTO_MAX_USAGE% 미만일 때만(.github/scripts/weekly-usage.sh). 못 읽거나 넘으면 기다렸다가 매시간 다시 확인한다
+# - 주인 코드 없이 보낸 요청(bigguy:player)도 그 순간 Claude 주간 사용량이 PLAYER_AUTO_MAX_USAGE% 미만이면 바로 작업한다
+#   (.github/scripts/weekly-usage.sh). 못 읽거나 넘으면 기다렸다가 매시간 다시 확인하고, 주인이 '반영' 댓글을 달면 바로 작업한다
 # 필요한 Secret: CLAUDE_CODE_OAUTH_TOKEN(`claude setup-token`) 또는 ANTHROPIC_API_KEY 중 하나
 #
 # 동작 방식: 요청이 들어오면 이슈에 '반영대기' 라벨만 붙이고(enqueue), apply가 그 라벨이 붙은 이슈를 전부 한 번에 처리한다.
@@ -26,7 +26,7 @@ jobs:
   enqueue:
     outputs:
       queued: ${{ steps.mark.outputs.queued }}
-    # 이슈/댓글 이벤트: 그 이슈를 큐에 넣을지 정한다. 매시간 sweep/수동 실행: 임시 허용 기간에 사용량 때문에 대기한 플레이어 요청을 다시 확인한다
+    # 이슈/댓글 이벤트: 그 이슈를 큐에 넣을지 정한다. 매시간 sweep/수동 실행: 사용량 때문에 대기한 플레이어 요청을 다시 확인한다
     if: >-
       github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' ||
       (startsWith(github.event.issue.title, '[요청]') &&
@@ -44,8 +44,8 @@ jobs:
       GH_REPO: ${{ github.repository }}
       ISSUE: ${{ github.event.issue.number }}
       PLAYER: ${{ github.event_name == 'issues' && contains(github.event.issue.body, 'bigguy:player') }}
+      # 이 시각 이후에 들어온 플레이어 요청만 sweep이 다시 확인한다
       PLAYER_AUTO_FROM: '2026-10-28T03:59:00Z'
-      PLAYER_AUTO_UNTIL: '2026-10-29T04:00:00Z'
       PLAYER_AUTO_MAX_USAGE: '70'
     steps:
       - uses: actions/checkout@v4
@@ -58,12 +58,9 @@ jobs:
         id: pick
         run: |
           DIRECT=""; GATED=""
-          IN_WINDOW=$( [ "$(date -u +%s)" -lt "$(date -u -d "$PLAYER_AUTO_UNTIL" +%s)" ] && echo 1 || echo 0 )
           if [ -n "$ISSUE" ]; then
-            if [ "$PLAYER" != "true" ]; then DIRECT="$ISSUE"
-            elif [ "$IN_WINDOW" = 1 ]; then GATED="$ISSUE"
-            else echo "임시 허용 기간이 끝나 주인 승인을 기다림"; fi
-          elif [ "$IN_WINDOW" = 1 ]; then
+            if [ "$PLAYER" != "true" ]; then DIRECT="$ISSUE"; else GATED="$ISSUE"; fi
+          else
             GATED=$(gh issue list --state open --limit 50 --json number,title,body,labels,createdAt | python3 -c "
           import json, os, sys
           for i in json.load(sys.stdin):
