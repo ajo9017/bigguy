@@ -1381,7 +1381,7 @@
     const finisher = p.combo === cycle;
     const spin = finisher && !a.ranged && lvl('cyclone') > 0;
     const ranged = finisher && !!a.ranged;
-    const range = ranged ? a.ranged.range : a.range * ab('long_reach', 1) * st('range') * (spin ? ab('cyclone') : 1) * (1 + (p.grow - 1) * (a.growReach ?? 1)) * (finisher && a.finRange || 1) * (finisher ? ab('g_sweep', 1) : 1);
+    const range = ranged ? a.ranged.range : a.range * ab('long_reach', 1) * st('range') * (spin ? ab('cyclone') : 1) * (1 + (p.grow - 1) * (a.growReach ?? 1)) * (finisher && a.finRange || 1) * (finisher ? ab('g_sweep', 1) : 1) * ab('d_bigfan', 1);
     p.atk = { def: a, t: 0, hit: new Set(), finisher, spin: spin && !ranged, ranged, fired: false, shocked: false, range, arc: spin && !ranged ? 360 : a.arc + (ranged ? 0 : ab('wide_swing', 0) + (finisher ? ab('w_lariat', 0) : 0)),
       pose: p.idleT >= 1.5 };
     p.idleT = 0;
@@ -1391,6 +1391,8 @@
     // 캐릭터 전용: 3타째를 시작할 때 나가는 효과 (스모 기합, 요리사 플랑베, 닌자 수리검, 장군 투창)
     if (finisher && !ranged) {
       if (lvl('s_shout')) { pushAround(p, ab('s_shout'), 3, 520, true); fx.shake = Math.max(fx.shake, 8); }
+      if (p.ch.id === 'dancer') burst(p.x, p.y, p.r, '#ff9bc8', 10, 260);
+      if (lvl('d_petal')) { pushAround(p, ab('d_petal'), 2, 480, false); burst(p.x, p.y, p.r, '#ff9bc8', 18, 360); }
       if (lvl('c_flambe')) {
         for (const e of enemies) {
           if (!activeEnemy(e) || e.z < -1 || Math.hypot(e.x - p.x, e.y - p.y) > ab('c_flambe') + e.r) continue;
@@ -1784,7 +1786,7 @@
       const mv = moveInput();
       const m = Math.hypot(mv.x, mv.y);
       if (p.slowT > 0) p.slowT -= dt;
-      const speed = D.player.speed * (p.ch.speed || 1) * ab('quick_feet', 1) * st('speed') * haste * (p.atk ? Math.min(1, 0.35 * ab('n_swift', 1)) : 1) * (p.slowT > 0 ? p.slowMul : 1);
+      const speed = D.player.speed * (p.ch.speed || 1) * ab('quick_feet', 1) * st('speed') * haste * (p.atk ? Math.min(1, 0.35 * ab('n_swift', 1) * ab('d_step', 1)) : 1) * (p.slowT > 0 ? p.slowMul : 1);
       if (m < 0.2) p.idleT = (p.idleT || 0) + dt; else p.idleT = 0;
       p.x += mv.x * speed * dt;
       p.y += mv.y * speed * dt;
@@ -1838,6 +1840,7 @@
         if (e.pct >= 60) kb *= ab('g_charge', 1);
         if (p.pct >= 60) kb *= ab('w_comeback', 1);
         if (e.burnT > 0 && a.finisher) kb *= ab('c_sear', 1);
+        if (a.finisher) kb *= ab('d_whirl', 1);
         kb *= 1 + Math.max(0, ownedCount() - D.onlySynergy.from) * D.onlySynergy.pct / 100; // 전용 능력을 많이 올린 시너지
         if (lvl('n_backstab') && Math.cos(e.face) * fxv + Math.sin(e.face) * fyv > 0.3) { kb *= ab('n_backstab'); text(e.x, e.y - e.r, e.r * 3, '암습!', '#d6d6e8', 20); }
         hitEnemy(e, nx, ny, dmg, kb, a.finisher);
@@ -1845,6 +1848,7 @@
         if (!a.finisher && def.stunMul) e.hitstun *= def.stunMul;
         if (a.finisher && def.finBurn && !(e.burnT > 0)) { e.burnT = 3 + ab('c_spice', 0); e.burnDps = def.finBurn + ab('c_flame', 0); }
         if (!a.finisher) e.hitstun *= ab('x_dizzy', 1);
+        e.hitstun *= ab('d_charm', 1);
         if (a.finisher) {
           e.hitstun += ab('s_salt', 0);
           const hl = ab('w_headlock', 0) * (e.def.boss ? 0.5 : 1);
@@ -1959,7 +1963,7 @@
     const emul = (D.enemyAttackMul || 1) * ((e && e.atkMul) || 1);
     const dmg = A.damage * emul * ab('tough', 1) * (p.atk ? ab('x_weave', 1) : 1) * st('taken');
     p.pct += dmg;
-    let power = A.force * emul * (1 + p.pct / 80) / p.mass * ab('b_belly', 1) * (p.atk ? ab('s_stance', 1) : 1) * st('kbTaken');
+    let power = A.force * emul * (1 + p.pct / 80) / p.mass * ab('b_belly', 1) * (p.atk ? ab('s_stance', 1) * ab('d_grace', 1) : 1) * st('kbTaken');
     p.counterT = lvl('x_counter') ? 4 : 0;
     // 기둥 중앙 근처에서는 한 방에 밖으로 날아가지 않게, 가장자리 직전까지만 밀린다
     if (p.pct < 198 && Math.hypot(p.x, p.y) < R * 0.5) {
@@ -2559,7 +2563,7 @@
       const u = a.t / a.def.duration;
       const half = a.arc * Math.PI / 360;
       groundArc(player.x, player.y, a.range + player.r * 0.5, player.face - half, player.face + half,
-        a.spin ? '#8fd3ff' : (a.finisher ? ({ ninja: '#ff5a6e', sumo: '#c8a070', boxer: '#ff4040', general: '#bfe8ff', wrestler: '#ffe14a', chef: '#ff8a3c' }[player.ch && player.ch.id] || '#ffd84a') : '#ffffff'), 0.35 * (1 - u));
+        a.spin ? '#8fd3ff' : (a.finisher ? ({ ninja: '#ff5a6e', sumo: '#c8a070', boxer: '#ff4040', general: '#bfe8ff', wrestler: '#ffe14a', chef: '#ff8a3c', dancer: '#ff7ce8' }[player.ch && player.ch.id] || '#ffd84a') : '#ffffff'), 0.35 * (1 - u));
     }
   }
 
@@ -2725,6 +2729,26 @@
   }
 
   // 주인공: 머리띠 + 축제 겉옷(핫피)을 걸친 근육질 아저씨. 원점 = 몸 중심, 발끝 = +r
+  // 부채: (x, y)를 손잡이로, 화면 각도 ang 쪽으로 펼친다. open 0이면 접힘, 1이면 활짝(약 120°)
+  function drawFan(x, y, ang, open, r, lw, line, color) {
+    const R = r * (0.75 + 0.3 * open), half = (0.18 + 0.87 * open);
+    ctx.fillStyle = color; ctx.strokeStyle = line; ctx.lineWidth = lw;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, R, ang - half, ang + half); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // 안쪽 무늬 띠와 금색 테두리
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = Math.max(1, R * 0.12);
+    ctx.beginPath(); ctx.arc(x, y, R * 0.62, ang - half * 0.9, ang + half * 0.9); ctx.stroke();
+    ctx.strokeStyle = '#ffd84a'; ctx.lineWidth = Math.max(1.2, lw * 1.1);
+    ctx.beginPath(); ctx.arc(x, y, R - lw * 0.6, ang - half, ang + half); ctx.stroke();
+    // 부챗살
+    ctx.strokeStyle = 'rgba(90,20,40,0.55)'; ctx.lineWidth = Math.max(1, lw * 0.6);
+    const n = open > 0.4 ? 6 : 2;
+    for (let i = 0; i <= n; i++) {
+      const t = ang - half + (2 * half) * i / n;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(t) * R * 0.95, y + Math.sin(t) * R * 0.95); ctx.stroke();
+    }
+  }
+
   function drawPlayer(e, r) {
     const fxv = Math.cos(e.face), fyv = Math.sin(e.face);
     const back = fyv < -0.55;
@@ -2759,6 +2783,7 @@
 
     // 팔: 어깨 → 주먹
     const arms = [];
+    const dancer = !!(e.ch && e.ch.id === 'dancer');
     let bow = null, spear = null;
     for (const k of [-1, 1]) {
       const shx = k * r * 0.78, shy = -r * 0.6;
@@ -2766,13 +2791,24 @@
       let behind = false;
       const a = e.atk;
       const fin = a && a.finisher && !a.ranged && !a.spin && e.ch ? e.ch.id : null;
+      // 부채 무희: 평소엔 접은 부채를 위로 들고 있다
+      let fan = dancer ? { ang: -Math.PI / 2 + k * 0.55, open: 0.15 } : null;
       if (a) {
         const u = a.t / a.def.duration;
         let ext = u < 0.4 ? u / 0.4 : Math.max(0, 1 - (u - 0.4) / 0.6);
         let ang = e.face;
         const punching = a.spin || (e.combo % 2 === 1) === (k === 1);
         if (a.spin) { ang = e.face + u * Math.PI * 2 + (k > 0 ? 0 : Math.PI); ext = Math.min(1, ext * 2); }
-        if (a.ranged && e.ch && e.ch.id === 'archer') {
+        if (dancer && !a.ranged) {
+          // 부채춤: 두 팔을 활짝 펴고 부채를 펼친 채 몸 둘레를 한 바퀴(3타째는 두 바퀴) 돈다
+          const turns = a.finisher || a.spin ? 2 : 1;
+          ang = e.face + u * Math.PI * 2 * turns + (k > 0 ? 0 : Math.PI);
+          const ex = Math.min(1, u / 0.15) * (u > 0.85 ? Math.max(0, (1 - u) / 0.15) : 1);
+          const d = a.finisher ? 2.0 : 1.7;
+          fx0 += (Math.cos(ang) * r * d - fx0) * ex; fy0 += (Math.sin(ang) * r * d * SQ - r * 0.3 - fy0) * ex;
+          behind = Math.sin(ang) < -0.3;
+          fan = { ang: Math.atan2(Math.sin(ang) * SQ, Math.cos(ang)) * ex + fan.ang * (1 - ex), open: 0.15 + 0.85 * ex };
+        } else if (a.ranged && e.ch && e.ch.id === 'archer') {
           // 활쏘기: 활 든 팔은 앞으로 뻗고, 반대 손은 시위를 당겼다가 발사하면 놓는다
           const at = a.def.ranged.at ?? a.def.active[0];
           const pull = a.fired ? 0 : clamp(a.t / at, 0, 1);
@@ -2809,10 +2845,11 @@
           behind = Math.sin(ang) < -0.3;
         }
       }
-      arms.push({ shx, shy, fx: fx0, fy: fy0, behind: behind || (back && !a) });
+      arms.push({ shx, shy, fx: fx0, fy: fy0, behind: behind || (back && !a), fan });
     }
     const drawArm = m => {
       limb(m.shx, m.shy, m.fx, m.fy, r * 0.34, skin, line, lw);
+      if (m.fan) drawFan(m.fx, m.fy, m.fan.ang, m.fan.open, r, lw, line, tint(e, (e.attackDef && e.attackDef.fan) || '#d6336c'));
       circle(m.fx, m.fy, L.glove ? r * 0.3 : r * 0.25, L.glove ? tint(e, L.glove) : skin, line, lw);
     };
     for (const m of arms) if (m.behind) drawArm(m);
