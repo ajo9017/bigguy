@@ -404,6 +404,13 @@ window.GAME_DATA = {
     { only: 'general', id: 'g_charge', max: 6, cap: 2.5, icon: '🐎', name: '기마 돌격', lv: [1.2, 1.4, 1.6], desc: v => `피해% 60 이상인 적에게 넉백 x${v}` },
     { only: 'wrestler', id: 'w_comeback', max: 6, cap: 2.5, icon: '🔥', name: '역전의 기세', lv: [1.2, 1.4, 1.6], desc: v => `내 피해%가 60 이상이면 공격 넉백 x${v}` },
     { only: 'chef', id: 'c_sear', max: 6, cap: 3.5, icon: '🥩', name: '시어링', lv: [1.3, 1.6, 1.9], desc: v => `불타는 적에게 3타째를 치면 넉백 x${v}` },
+    // 부채 무희
+    { only: 'dancer', id: 'd_bigfan', max: 6, cap: 2.2, icon: '🪭', name: '큰 부채',     lv: [1.15, 1.3, 1.45], desc: v => `부채 공격 범위 x${v}` },
+    { only: 'dancer', id: 'd_whirl',  max: 6, cap: 3,   icon: '🌀', name: '회오리 춤',   lv: [1.25, 1.5, 1.75], desc: v => `3타째 회오리 넉백 x${v}` },
+    { only: 'dancer', id: 'd_petal',  max: 6, cap: 260, icon: '🌸', name: '꽃잎 바람',   lv: [110, 140, 170],   desc: v => `3타째에 꽃잎이 흩날려 반경 ${v} 안의 적을 밀어냄` },
+    { only: 'dancer', id: 'd_step',   max: 6, cap: 2.85, icon: '🩰', name: '무희의 스텝', lv: [1.6, 2.2, 2.8],   desc: v => `공격하는 동안 이동 속도 x${v} (덜 느려짐)` },
+    { only: 'dancer', id: 'd_charm',  max: 6, cap: 3,   icon: '💋', name: '매혹',        lv: [1.25, 1.5, 1.75], desc: v => `부채에 맞은 적의 경직 시간 x${v}` },
+    { only: 'dancer', id: 'd_grace',  max: 6, cap: 0.35, icon: '🦢', name: '우아한 몸짓', lv: [0.85, 0.72, 0.6], desc: v => `공격하는 동안 받는 넉백 x${v}` },
   ],
 
   // 캐릭터 11종(근접 8 + 원거리 3). 빅가이 말고는 성장 트리(tree)의 캐릭터 노드를 사야 쓸 수 있다. skill = 시작할 때 Lv1로 가지고 시작하는 능력 id (abilities 참고).
@@ -444,8 +451,8 @@ window.GAME_DATA = {
       attack: { range: 84, arc: 70, damage: 4, knockback: 270, duration: 0.28, active: [0.06, 0.14], comboWindow: 0.45, finisherMul: 1.5, lunge: 40,
         ranged: { at: 0.14, range: 430, speed: 820, radius: 9, hitScale: 2, color: '#f4e3b0', shape: 'arrow', fin: { count: 1, radius: 12, speed: 950 } } },
       look: { skin: '#d9a273', coat: '#2f7a46', trim: '#7a5230', shorts: '#5a3a1a', sock: '#5a3a1a', hair: '#7a4a22', band: '#7a5230', hat: 'hood', mark: '弓' } },
-    { id: 'dancer', name: '부채 무희', skill: 'quick_feet', speed: 1.05, desc: '부채를 빙글 돌려 사방을 한 번에 쓸어낸다. 범위는 좁지만 360° 전방위 공격.',
-      attack: { range: 62, arc: 360, damage: 4, knockback: 320, duration: 0.22, active: [0.04, 0.13], comboWindow: 0.4, finisherMul: 2.1, lunge: 40 },
+    { id: 'dancer', name: '부채 무희', skill: 'quick_feet', speed: 1.05, desc: '쌍부채를 빙글 돌려 사방을 한 번에 쓸어낸다. 범위는 좁지만 360° 전방위 공격. 3타째는 두 바퀴 도는 회오리 춤으로 더 넓게 휩쓴다.',
+      attack: { range: 62, arc: 360, damage: 4, knockback: 320, duration: 0.22, active: [0.04, 0.13], comboWindow: 0.4, finisherMul: 2.1, lunge: 40, finRange: 1.45, fan: '#d6336c' },
       look: { skin: '#e8b48c', coat: '#d6336c', trim: '#ffd84a', shorts: '#8e2a5c', sock: '#ffd84a', hair: '#1c1420', band: '#ffd84a', glove: '#ffb3d1', mark: '舞' } },
   ],
 
