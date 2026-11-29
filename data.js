@@ -406,7 +406,7 @@ window.GAME_DATA = {
     { only: 'chef', id: 'c_sear', max: 6, cap: 3.5, icon: '🥩', name: '시어링', lv: [1.3, 1.6, 1.9], desc: v => `불타는 적에게 3타째를 치면 넉백 x${v}` },
   ],
 
-  // 캐릭터 10종(근접 7 + 원거리 3). 빅가이 말고는 성장 트리(tree)의 캐릭터 노드를 사야 쓸 수 있다. skill = 시작할 때 Lv1로 가지고 시작하는 능력 id (abilities 참고).
+  // 캐릭터 11종(근접 8 + 원거리 3). 빅가이 말고는 성장 트리(tree)의 캐릭터 노드를 사야 쓸 수 있다. skill = 시작할 때 Lv1로 가지고 시작하는 능력 id (abilities 참고).
   // attack = 기본 공격 수치를 덮어씀(player.attack 기준), mass/speed = 몸무게/이동속도 배율.
   // look = 외형(skin 피부, coat 겉옷, trim 깃/띠, shorts 바지, sock 양말, hair 머리색, band 머리띠, glove 주먹 색, mark 등 글자)
   //   + 장식: hat('toque' 요리사모, 'pirate' 해적모자, 'topknot' 상투, 'ears' 뾰족귀, 'wizard' 마법사 모자, 'helmet' 철모, 'hood' 후드), mask(복면), beard(수염), fangs(송곳니), cape(망토), bald(민머리), shades(선글라스)
@@ -444,6 +444,9 @@ window.GAME_DATA = {
       attack: { range: 84, arc: 70, damage: 4, knockback: 270, duration: 0.28, active: [0.06, 0.14], comboWindow: 0.45, finisherMul: 1.5, lunge: 40,
         ranged: { at: 0.14, range: 430, speed: 820, radius: 9, hitScale: 2, color: '#f4e3b0', shape: 'arrow', fin: { count: 1, radius: 12, speed: 950 } } },
       look: { skin: '#d9a273', coat: '#2f7a46', trim: '#7a5230', shorts: '#5a3a1a', sock: '#5a3a1a', hair: '#7a4a22', band: '#7a5230', hat: 'hood', mark: '弓' } },
+    { id: 'dancer', name: '부채 무희', skill: 'quick_feet', speed: 1.05, desc: '부채를 빙글 돌려 사방을 한 번에 쓸어낸다. 범위는 좁지만 360° 전방위 공격.',
+      attack: { range: 62, arc: 360, damage: 4, knockback: 320, duration: 0.22, active: [0.04, 0.13], comboWindow: 0.4, finisherMul: 2.1, lunge: 40 },
+      look: { skin: '#e8b48c', coat: '#d6336c', trim: '#ffd84a', shorts: '#8e2a5c', sock: '#ffd84a', hair: '#1c1420', band: '#ffd84a', glove: '#ffb3d1', mark: '舞' } },
   ],
 
   // ---------- 스테이지 ----------
@@ -565,6 +568,7 @@ window.GAME_DATA = {
     { id: 'c_chef',     branch: 'chars', depth: 3, lane: 1.9,  req: 'c_general', cost: 55,  icon: '🍳', name: '불꽃 요리사', type: 'char', char: 'chef' },
     { id: 'c_archer',   branch: 'chars', depth: 4, lane: 2.1,  req: 'c_chef',    cost: 140, icon: '🏹', name: '궁수',      type: 'char', char: 'archer' },
     // 해금: 필드 아이템과 능력 묶음
+    { id: 'c_dancer',   branch: 'chars', depth: 3, lane: 0.95, req: 'c_sumo',    cost: 35, icon: '🪭', name: '부채 무희',  type: 'char', char: 'dancer' },
     { id: 'i_gem',    branch: 'unlock', depth: 1, lane: 0,    req: 'root',    cost: 1,  icon: '💎', name: '보석 아이템',  type: 'item', items: ['gem'], desc: '필드 아이템 [보석]이 떨어진다' },
     { id: 'i_ice',    branch: 'unlock', depth: 2, lane: -1.2, req: 'i_gem',   cost: 4,  icon: '🧊', name: '얼음 결정 아이템', type: 'item', items: ['ice'], desc: '필드 아이템 [얼음 결정]이 떨어진다' },
     { id: 'i_star',   branch: 'unlock', depth: 3, lane: -1.6, req: 'i_ice',   cost: 9,  icon: '⭐', name: '무적 별 아이템', type: 'item', items: ['star'], desc: '필드 아이템 [무적 별]이 떨어진다' },
