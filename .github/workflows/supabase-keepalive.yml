@@ -1,0 +1,50 @@
+# Supabase 무료 프로젝트는 한동안 쓰지 않으면 자동으로 일시정지된다(랭킹, 개선 요청이 멈춘다).
+# 하루 두 번 랭킹 표를 한 줄 읽어서 사용 중으로 유지한다. 주인 요청으로 KEEPALIVE_UNTIL까지만 돌고,
+# 그 뒤에는 접속하지 않고 주인에게 알리는 이슈를 한 번 연다. 접속이 실패하면 실행이 실패로 끝나 GitHub가 주인에게 알린다.
+name: Supabase 깨우기
+
+on:
+  schedule:
+    - cron: '23 3,15 * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      KEEPALIVE_UNTIL: '2027-03-01T00:00:00Z'
+      NOTICE_TITLE: '[알림] Supabase 깨우기 3개월이 끝났어요'
+    steps:
+      - name: 기간 확인
+        id: period
+        run: |
+          if [ "$(date -u +%s)" -lt "$(date -u -d "$KEEPALIVE_UNTIL" +%s)" ]; then
+            echo "active=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "active=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # data.js의 ranking 설정을 그대로 쓴다(publishable 키는 공개용, 읽기만 한다)
+      - name: 랭킹 서버 깨우기
+        if: steps.period.outputs.active == 'true'
+        run: |
+          URL=https://dpogvzcepzgjixfitcjm.supabase.co
+          KEY=sb_publishable_A83NtpfCdZGCbVG8Q5DOHQ_Et4zovtQ
+          CODE=$(curl -s -o /tmp/r.txt -w '%{http_code}' --max-time 30 "$URL/rest/v1/scores?select=score&limit=1" -H "apikey: $KEY")
+          echo "HTTP $CODE $(head -c 200 /tmp/r.txt)"
+          [ "$CODE" = "200" ] || { echo "::error::Supabase가 응답하지 않아요. 대시보드에서 프로젝트가 일시정지됐는지 확인하세요."; exit 1; }
+
+      - name: 기간 종료 알림
+        if: steps.period.outputs.active != 'true'
+        run: |
+          OPEN=$(gh api "repos/$GH_REPO/issues?state=all&per_page=100" --jq "[.[] | select(.title == \"$NOTICE_TITLE\")] | length")
+          if [ "$OPEN" = "0" ]; then
+            gh api "repos/$GH_REPO/issues" -f title="$NOTICE_TITLE" -f body="주인 요청으로 3개월 동안 하루 두 번 Supabase를 깨워 두던 자동 작업이 $KEEPALIVE_UNTIL 에 끝났어요. 이제 접속하지 않으니, 한동안 플레이가 없으면 Supabase 프로젝트가 다시 일시정지될 수 있어요(랭킹, 개선 요청이 멈춤).
+
+          계속 유지하려면 \`.github/workflows/supabase-keepalive.yml\`의 \`KEEPALIVE_UNTIL\`을 늘리거나, Claude에게 '깨우기 연장해줘'라고 말해 주세요."
+          fi
+          echo "기간이 끝나 깨우기를 하지 않음"
