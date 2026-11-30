@@ -44,6 +44,10 @@
     height: 40px; padding: 0 14px; border-radius: 20px; border: 2px solid rgba(255, 255, 255, .35);
     background: rgba(20, 20, 40, .7); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; z-index: 5; }
 
+  #btnPause { position: fixed; top: max(10px, env(safe-area-inset-top)); right: calc(max(12px, env(safe-area-inset-right)) + 140px);
+    height: 40px; padding: 0 14px; border-radius: 20px; border: 2px solid rgba(255, 255, 255, .35);
+    background: rgba(20, 20, 40, .7); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; z-index: 5; }
+
   /* 능력 선택 */
   #pick { background: rgba(8, 8, 16, .78); }
   #pickTitle { font-size: 22px; font-weight: 900; color: #ffd84a; }
@@ -234,6 +238,7 @@
 <canvas id="game"></canvas>
 
 <button id="btnChat">💬 개선 요청</button>
+<button id="btnPause" class="hidden">⏸ 일시정지</button>
 
 <div id="touch" class="hidden">
   <button class="tbtn" id="btnDash">대시</button>
@@ -334,6 +339,12 @@
   <button class="ghost" id="btnReroll"></button>
 </div>
 
+<div id="pauseScreen" class="overlay hidden">
+  <div class="shopHead">⏸ 일시정지</div>
+  <button class="big" id="pauseResume">▶ 계속하기</button>
+  <div style="opacity:.7;font-size:13px">P 또는 Esc 키로도 켜고 끌 수 있어요</div>
+</div>
+
 <div id="skillInfo" class="overlay hidden">
   <div class="cards" id="skillCards" style="flex-direction:column;align-items:center;max-width:320px"></div>
   <button class="ghost" id="skillClose">닫기 (일시정지 해제)</button>
@@ -383,7 +394,7 @@
 </div>
 
 <!-- ?v= 는 배포할 때 바꿔서 브라우저가 예전 data.js/game.js를 캐시에서 쓰지 않게 한다 (둘이 어긋나면 게임이 멈춘다) -->
-<script src="data.js?v=20261130a"></script>
-<script src="game.js?v=20261130a"></script>
+<script src="data.js?v=20261130b"></script>
+<script src="game.js?v=20261130b"></script>
 </body>
 </html>

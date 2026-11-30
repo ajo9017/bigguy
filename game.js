@@ -239,7 +239,7 @@
   const fx = { shake: 0, red: 0, zoom: 0, hitstop: 0, slow: 0 };
   let player, enemies = [], particles = [], items = [], shots = [], eshots = [], zones = [], webs = [], meteors = [];
   let chatOpen = false;
-  let skillOpen = false, abilRects = [];
+  let skillOpen = false, paused = false, abilRects = [];
 
   // ---------- 입력 ----------
   const keys = new Set();
@@ -272,6 +272,7 @@
     if (e.code === 'KeyL' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') pressDash();
     if (game.picking && /^Digit[1-3]$/.test(e.code)) choose(+e.code.slice(5) - 1);
     if (game.picking && e.code === 'KeyR') reroll();
+    if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
     const lobbyFree = [ui.records, ui.chars, ui.stages, ui.tree, ui.codex].every(el => el.classList.contains('hidden'));
     if (e.code === 'Enter' && game.state !== 'play' && !chatOpen && lobbyFree) startGame(game.stage.id);
   });
@@ -280,7 +281,7 @@
 
   canvas.addEventListener('pointerdown', e => {
     Sfx.unlock();
-    if (game.state === 'play' && !game.picking && !game.shopping && !chatOpen && !skillOpen) {
+    if (game.state === 'play' && !game.picking && !game.shopping && !chatOpen && !skillOpen && !paused) {
       const hit = abilRects.find(r => e.clientX >= r.x && e.clientX <= r.x + r.w && e.clientY >= r.y && e.clientY <= r.y + r.h);
       if (hit) { openSkillInfo(); return; }
     }
@@ -507,6 +508,15 @@
     }
     ui.skillInfo.classList.remove('hidden');
   }
+  function canPause() { return game.state === 'play' && !game.picking && !game.shopping && !chatOpen && !skillOpen; }
+  function setPause(v) {
+    paused = v;
+    if (v) releaseInput();
+    $('pauseScreen').classList.toggle('hidden', !v);
+  }
+  function togglePause() { if (paused) setPause(false); else if (canPause()) setPause(true); }
+  $('btnPause').addEventListener('click', togglePause);
+  $('pauseResume').addEventListener('click', () => setPause(false));
   function closeSkillInfo() { skillOpen = false; ui.skillInfo.classList.add('hidden'); }
   $('skillClose').addEventListener('click', closeSkillInfo);
   ui.skillInfo.addEventListener('click', e => { if (e.target === ui.skillInfo) closeSkillInfo(); });
@@ -3523,7 +3533,9 @@
     fx.zoom *= Math.exp(-5 * rdt);
     for (const m of motes) { m.y -= m.v * rdt; if (m.y < 0) { m.y = 1; m.x = Math.random(); } }
 
-    if (game.state !== 'play' || game.picking || game.shopping || chatOpen || skillOpen) return;
+    if (paused && game.state !== 'play') setPause(false);
+    $('btnPause').classList.toggle('hidden', paused || !canPause());
+    if (paused || game.state !== 'play' || game.picking || game.shopping || chatOpen || skillOpen) return;
     if (fx.hitstop > 0) { fx.hitstop -= rdt; return; }
     let ts = 1;
     if (fx.slow > 0) { fx.slow -= rdt; ts = 0.3; }
