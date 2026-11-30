@@ -498,7 +498,7 @@ window.GAME_DATA = {
   // stats: knock(공격 넉백 x), fin(3타째 강타 넉백 x), dmg(주는 피해% x), speed(이동 속도 x), range(공격 사거리 x), taken(받는 피해% x),
   //        kbTaken(받는 넉백 x), dash(대시 쿨타임 x), cool(몇 초마다 발동하는 능력 쿨타임 x), gold(골드 획득 x), heal(웨이브 클리어 때 피해% 회복 +), reroll(능력 리롤 +)
   // boost: 그 능력을 이미 가지고 있으면 레벨 +n (스킬과의 상승 시너지). set: 같은 세트를 2개, 3개 끼면 sets의 보너스가 붙는다
-  merchant: { every: 7, offers: 4, rerollCost: 15, maxSlots: 6 },
+  merchant: { every: 7, offers: 4, rerollCost: 15, maxSlots: 8, maxStack: 3 },
   sets: {
     fest:  { name: '축제', icon: '🎌', color: '#ffd84a', 2: { knock: 1.1 }, 3: { fin: 1.25, heal: 3 }, desc: ['공격 넉백 x1.1', '3타째 넉백 x1.25, 웨이브 클리어 회복 +3%'] },
     steel: { name: '강철', icon: '⚙️', color: '#c0cbdc', 2: { taken: 0.9 }, 3: { kbTaken: 0.8 }, desc: ['받는 피해% x0.9', '받는 넉백 x0.8'] },

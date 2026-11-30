@@ -150,7 +150,7 @@
   const ADD_STATS = new Set(['heal', 'reroll']);
   function activeSets(eq) {
     const cnt = {};
-    for (const id of eq || []) { const s = EQUIP[id].set; if (s) cnt[s] = (cnt[s] || 0) + 1; }
+    for (const id of new Set(eq || [])) { const s = EQUIP[id].set; if (s) cnt[s] = (cnt[s] || 0) + 1; }
     const out = [];
     for (const s in cnt) { if (cnt[s] >= 2) out.push(D.sets[s][2]); if (cnt[s] >= 3) out.push(D.sets[s][3]); }
     return out;
@@ -412,9 +412,12 @@
 
   // ---------- 장비상인 (골드로 이번 판 장비를 산다) ----------
   const shopSlots = () => D.merchant.offers + treeVal('shop');
+  const eqKinds = () => new Set(player.eq).size;
+  const eqCount = id => player.eq.filter(x => x === id).length;
+  const canBuy = id => { const n = eqCount(id); return n ? n < D.merchant.maxStack : eqKinds() < D.merchant.maxSlots; };
   const priceOf = e => Math.max(1, Math.round(e.price * treeVal('discount')));
   function rollOffers() {
-    const pool = shuffle(D.equips.filter(e => !player.eq.includes(e.id)));
+    const pool = shuffle(D.equips.filter(e => eqCount(e.id) < D.merchant.maxStack));
     game.offers = pool.slice(0, shopSlots()).map(e => ({ id: e.id, sold: false }));
   }
   function openShop(fresh) {
@@ -441,28 +444,29 @@
   function renderShop() {
     ui.shopGold.textContent = `🪙 ${game.gold}`;
     ui.shopOffers.innerHTML = '';
-    const full = player.eq.length >= D.merchant.maxSlots;
+    const full = eqKinds() >= D.merchant.maxSlots;
     game.offers.forEach((o, i) => {
       const e = EQUIP[o.id], price = priceOf(e);
       const b = document.createElement('button');
       b.className = 'card eq' + (o.sold ? ' sold' : '');
-      b.disabled = o.sold || full || game.gold < price;
-      b.innerHTML = eqCard(e, `<div class="price">${o.sold ? '구매 완료' : `🪙 ${price}`}</div>`);
+      b.disabled = o.sold || !canBuy(o.id) || game.gold < price;
+      const have = eqCount(o.id);
+      b.innerHTML = eqCard(e, (have ? `<div class="cdesc boost">보유 ${have}개 · 더 사면 효과 중첩 (최대 ${D.merchant.maxStack}개)</div>` : '') + `<div class="price">${o.sold ? '구매 완료' : `🪙 ${price}`}</div>`);
       b.addEventListener('click', () => buyEquip(i));
       ui.shopOffers.appendChild(b);
     });
     ui.shopReroll.textContent = `🔄 새로 진열 (🪙 ${D.merchant.rerollCost})`;
     ui.shopReroll.disabled = game.gold < D.merchant.rerollCost;
     const sets = {};
-    for (const id of player.eq) { const s = EQUIP[id].set; if (s) sets[s] = (sets[s] || 0) + 1; }
-    ui.shopEq.innerHTML = `<div class="histTitle">내 장비 (${player.eq.length}/${D.merchant.maxSlots})${full ? ' · 장비 칸이 꽉 찼어요' : ''}</div>` +
-      (player.eq.length ? `<div class="eqIcons">${player.eq.map(id => `<span title="${EQUIP[id].name}">${EQUIP[id].icon}</span>`).join('')}</div>` : '<div class="chatNote">아직 장비가 없어요</div>') +
+    for (const id of new Set(player.eq)) { const s = EQUIP[id].set; if (s) sets[s] = (sets[s] || 0) + 1; }
+    ui.shopEq.innerHTML = `<div class="histTitle">내 장비 (${eqKinds()}/${D.merchant.maxSlots}종)${full ? ' · 장비 칸이 꽉 찼어요' : ''}</div>` +
+      (player.eq.length ? `<div class="eqIcons">${[...new Set(player.eq)].map(id => `<span title="${EQUIP[id].name}">${EQUIP[id].icon}${eqCount(id) > 1 ? '×' + eqCount(id) : ''}</span>`).join('')}</div>` : '<div class="chatNote">아직 장비가 없어요</div>') +
       Object.entries(sets).map(([s, n]) => `<div class="chatNote" style="color:${D.sets[s].color}">${D.sets[s].icon} ${D.sets[s].name} ${n}/3` +
         (n >= 2 ? ` · ${D.sets[s].desc[0]}` : '') + (n >= 3 ? ` · ${D.sets[s].desc[1]}` : '') + '</div>').join('');
   }
   function buyEquip(i) {
     const o = game.offers[i], e = o && EQUIP[o.id];
-    if (!e || o.sold || player.eq.length >= D.merchant.maxSlots || game.gold < priceOf(e)) return;
+    if (!e || o.sold || !canBuy(o.id) || game.gold < priceOf(e)) return;
     game.gold -= priceOf(e);
     player.eq.push(e.id);
     o.sold = true;
