@@ -933,7 +933,7 @@
       b.disabled = !open;
       b.style.setProperty('--c', S.color);
       b.innerHTML = `<div class="stName">${open ? '' : '🔒 '}${S.name}${done ? ' ✅' : ''}</div>` +
-        `<div class="stSub">${S.sub} · ${S.endless ? '끝없는 웨이브' : `${S.waves}웨이브`} · 적 강화 x${S.mul}</div>` +
+        `<div class="stSub">${S.sub} · ${S.endless ? '끝없는 웨이브' : `${S.waves}웨이브`} · 적 강화 x${S.endless ? `1 (${D.endless.late.from}웨이브 뒤 +${D.endless.late.step}씩)` : S.mul}</div>` +
         `<div class="stSub">${open ? (S.endless ? `최고 ${best}웨이브` : `최고 ${best}/${S.waves}웨이브`) : `${STAGE[S.id - 1].name}를 클리어하면 열려요`}</div>`;
       b.addEventListener('click', () => { Sfx.unlock(); startGame(S.id); });
       ui.stageList.appendChild(b);
@@ -1155,18 +1155,17 @@
     game.itemT = Math.random() < D.itemDrop.chance ? rand(D.itemDrop.delay[0], D.itemDrop.delay[1]) : -1;
     const S = game.stage;
     game.banner = boss.length ? { text: `BOSS WAVE ${i + 1}`, t: 2.4, max: 2.4 } : { text: `WAVE ${i + 1}`, t: 2, max: 2 };
-    game.banner.sub = `${S.name}${S.waves ? ` · ${i + 1}/${S.waves}` : ''}` + (S.mul > 1 ? ` · 적 강화 x${S.mul}` : '');
-    if (endlessN()) game.banner.sub += ` · 맷집 x${(1 + D.endless.tough * hardN()).toFixed(2)} · 정예 ${Math.round(eliteChance() * 100)}%`;
+    game.banner.sub = `${S.name}${S.waves ? ` · ${i + 1}/${S.waves}` : ''}` + (stageMul() > 1 ? ` · 적 강화 x${stageMul().toFixed(1)}` : '');
+    if (endlessN() && hardN()) game.banner.sub += ` · 맷집 x${(1 + D.endless.tough * hardN()).toFixed(2)} · 정예 ${Math.round(eliteChance() * 100)}%`;
     Sfx.play('wave');
   }
 
   // 무한 스테이지에서 몇 번째 웨이브인지 (다른 스테이지는 0)
   const endlessN = () => game.stage.endless ? game.wave + 1 : 0;
-  // 난이도 단계: 무한 스테이지 late.from 웨이브 이후로는 n이 boost배 빨리 오른다
-  const hardN = () => {
-    const n = endlessN(), L = D.endless.late;
-    return L && n ? n + Math.max(0, n - L.from) * (L.boost - 1) : n;
-  };
+  // 난이도 단계: 무한 스테이지 late.from 웨이브까지는 0, 그 뒤 웨이브마다 1씩 오른다
+  const hardN = () => Math.max(0, endlessN() - D.endless.late.from);
+  // 적 강화 배율: 일반 스테이지는 고정 mul, 무한 스테이지는 1x에서 시작해 hardN마다 late.step씩 오른다
+  const stageMul = () => game.stage.endless ? 1 + D.endless.late.step * hardN() : game.stage.mul;
   const eliteChance = () => Math.min(D.endless.eliteMax, D.endless.elite + D.endless.eliteStep * hardN());
 
   function spawnEnemy(type) {
@@ -1187,7 +1186,7 @@
     e.state = 'spawn'; e.z = def.boss ? 520 : -80; e.face = def.boss ? Math.atan2(player.y, player.x) : bestA + Math.PI;
     if (def.boss) { e.drop = true; e.mass *= 1 + D.bossStep * Math.max(0, bossIndex(game.wave)); } // 보스는 그 스테이지에서 뒤에 나올수록 묵직해진다
     // 스테이지 강화: 몸무게(덜 날아감)와 공격력(피해%, 넉백)이 스테이지마다 2배
-    e.mass *= game.stage.mul; e.atkMul = game.stage.mul;
+    const sm = stageMul(); e.mass *= sm; e.atkMul = sm;
     if (def.blink) e.blinkT = def.blink.every * rand(0.5, 1);
     if (def.web) e.webT = def.web.every * rand(0.4, 1);
     if (def.phase) { e.phaseC = def.phase.every * rand(0.3, 0.9); e.invulnT = 0; }

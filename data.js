@@ -477,7 +477,7 @@ window.GAME_DATA = {
       bosses: ['boss_king', 'boss_witch', 'boss_rhino', 'boss_quake', 'boss_storm', 'boss_inferno', 'boss_ogre', 'boss_titan', 'boss_blade', 'boss_reaper',
         'boss_volcano', 'boss_void', 'boss_titan', 'boss_blade', 'boss_inferno', 'boss_ogre', 'boss_reaper', 'boss_volcano', 'boss_void', 'boss_doom'] },
     // 무한: 끝이 없다. 웨이브 구성은 endless 규칙(정예, 맷집 증가)을 따르고, 보스는 bosses를 순서대로 반복한다
-    { id: 4, name: '무한 스테이지', sub: '끝없는 밤하늘', waves: 0, mul: 4, color: '#c9a8ff', endless: true,
+    { id: 4, name: '무한 스테이지', sub: '끝없는 밤하늘', waves: 0, mul: 1, color: '#c9a8ff', endless: true,
       theme: { sky: ['#1b1d36', '#2d2347', '#120f1f'], far: '150,140,210', mote: '255,255,255', top: ['#9aa0c0', '#646a8e'],
         side: ['#22253a', '#545a7c', '#5f6688', '#3c4160', '#1d2032'], rim: '#b4b9d6', fog: '18,15,31', deco: null },
       bosses: ['boss_king', 'boss_witch', 'boss_rhino', 'boss_quake', 'boss_storm', 'boss_inferno', 'boss_ogre', 'boss_titan', 'boss_blade', 'boss_reaper', 'boss_volcano', 'boss_void', 'boss_doom'] },
@@ -638,9 +638,9 @@ window.GAME_DATA = {
   // 대신 웨이브마다 적이 단단해지고(몸무게 x(1 + tough * n), n = 30 이후 몇 번째 웨이브) 정예가 섞인다.
   // 정예: 확률 elite + eliteStep * n (최대 eliteMax), 몸무게 x eliteMass, 크기 x eliteScale, 금색 테두리
   endless: {
-    count: 16, tough: 0.08, elite: 0.1, eliteStep: 0.02, eliteMax: 0.45, eliteMass: 1.7, eliteScale: 1.18,
-    // late: 무한 스테이지 from웨이브부터는 단단해짐/정예 증가 속도가 boost배 빨라진다 (게임이 너무 길어지지 않게)
-    late: { from: 10, boost: 3 },
+    count: 16, tough: 0.1, elite: 0.1, eliteStep: 0.02, eliteMax: 0.45, eliteMass: 1.7, eliteScale: 1.18,
+    // 무한 스테이지: 초반 from웨이브까지는 적 강화·맷집·정예가 1x(보통)이고, 그 뒤 웨이브마다 강화 수치와 맷집이 step씩 오른다 (정예 확률은 eliteStep씩)
+    late: { from: 5, step: 0.1 },
     pool: { frog: 3, guard: 3, ghost: 3, stomper: 2, ogre: 2, reaper: 2, golem: 1, ninja: 2, rhino: 1, mage: 1, witch: 1, spiky: 1,
       spider: 2, phantom: 2, anvil: 1, clown: 2, broodmother: 1, frostmage: 1, magnet: 1, enraged: 2, splitter: 2, bomber: 1 },
   },
